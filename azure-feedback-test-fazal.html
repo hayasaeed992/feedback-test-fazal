@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Azure Feedback Test - Fazal</title>
+<style>
+:root{
+  --bg:#eef2f6; --card:#ffffff; --ink:#12263a; --muted:#5b6b7c; --line:#d9e2ec;
+  --navy:#0b2c49; --navy2:#123a5f; --teal:#0e9a8b; --teal-dark:#0b7c6f; --teal-soft:#e2f4f1;
+  --amber:#d9930d; --amber-soft:#fdf3e0; --red:#c0392b; --track:#e3eaf1; --chip:#f2f6fa;
+  --shadow:0 2px 10px rgba(11,44,73,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0a1622;--card:#11222f;--ink:#e6eef6;--muted:#9db2c4;--line:#24405a;
+  --navy:#0e2f4d;--navy2:#16406a;--teal:#17b8a6;--teal-dark:#17b8a6;--teal-soft:#0d3532;
+  --amber-soft:#3a2c14;--track:#1d3549;--chip:#16293a;--shadow:none}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:40px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+
+/* top strip */
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.title{font-size:21px;font-weight:700;color:var(--navy);margin:0}
+@media (prefers-color-scheme:dark){.title{color:var(--ink)}}
+.subtitle{color:var(--muted);font-size:13.5px;margin:2px 0 0}
+.badge{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);
+  border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:999px;padding:8px 18px;font-weight:600;font-size:14.5px}
+.tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.tabs button.on{background:var(--teal);border-color:var(--teal)}}
+.panel{display:none}.panel.on{display:block}
+
+/* review layout, mockup shape */
+.review{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.side{padding:18px}
+.side h2{font-size:16px;margin:0 0 4px;color:var(--navy)}
+@media (prefers-color-scheme:dark){.side h2{color:var(--ink)}}
+.auto{font-size:13px;color:var(--muted);line-height:1.55}
+.auto b{color:var(--ink)}
+.auto .tag{display:inline-block;background:var(--teal-soft);color:var(--teal-dark);
+  border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:1px}
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin:16px 0 7px;font-size:13.5px}
+.pill{background:var(--teal-soft);color:var(--teal-dark);border-radius:999px;
+  padding:3px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.bar{height:9px;background:var(--track);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .35s ease}
+.emp-list{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.emp-btn{display:flex;align-items:center;gap:10px;text-align:left;width:100%;
+  border:1px solid var(--line);background:var(--chip);color:var(--ink);
+  border-radius:10px;padding:11px 13px;font-size:15px;font-weight:600}
+.emp-btn.on{border-color:var(--teal);background:var(--teal-soft)}
+.emp-btn .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;background:transparent}
+.emp-btn.done .dot{background:var(--teal);border-color:var(--teal)}
+.emp-btn .avg{margin-left:auto;font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+.month-row{margin-top:16px}
+.month-row label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
+select,input[type=url],textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:42px}
+textarea{min-height:64px;resize:vertical}
+
+.main{padding:0;overflow:hidden}
+.main-head{padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+.head-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.emp-name{font-size:20px;font-weight:700;margin:0;color:var(--navy)}
+@media (prefers-color-scheme:dark){.emp-name{color:var(--ink)}}
+.period{color:var(--muted);font-size:13.5px;margin-top:3px}
+.scale{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:13px;font-size:12.5px;color:var(--muted)}
+.scale b{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;
+  border-radius:6px;background:var(--chip);border:1px solid var(--line);color:var(--ink);margin-right:5px;font-size:12px}
+.rows{padding:6px 22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  padding:15px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row h3{margin:0;font-size:15.5px;font-weight:600}
+.row p{margin:3px 0 0;color:var(--muted);font-size:13px;max-width:430px}
+.seg{display:flex;gap:7px}
+.seg button{width:46px;height:44px;border-radius:10px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--muted);font-size:16px;font-weight:700;padding:0}
+.seg button:hover{border-color:var(--teal);color:var(--teal-dark)}
+.seg button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.comment{padding:4px 22px 18px}
+.comment label{font-size:13.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  padding:14px 22px;border-top:1px solid var(--line);background:var(--chip)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:10px;padding:10px 20px;font-weight:700;font-size:15px}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.foot-note{color:var(--muted);font-size:13.5px;text-align:center;flex:1;min-width:160px}
+.banner{display:none;margin-bottom:14px;border-radius:12px;padding:13px 16px;font-size:14.5px;font-weight:600}
+.banner.ok{display:block;background:var(--teal-soft);color:var(--teal-dark);border:1px solid var(--teal)}
+.banner.err{display:block;background:#fdecea;color:var(--red);border:1px solid var(--red)}
+@media (prefers-color-scheme:dark){.banner.err{background:#3d1d1a}}
+
+/* flow / sync / reports */
+.section{padding:20px 22px}
+.section h2{margin:0 0 6px;font-size:18px;color:var(--navy)}
+@media (prefers-color-scheme:dark){.section h2{color:var(--ink)}}
+.section .sub{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.55}
+.flow-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.step{border:1.5px solid var(--line);border-radius:12px;padding:14px;background:var(--chip)}
+.step .n{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-dark)}
+.step h3{margin:6px 0 5px;font-size:15px}
+.step p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.step .state{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.step.running{border-color:var(--amber)}
+.step.running .state{color:var(--amber)}
+.step.done{border-color:var(--teal);background:var(--teal-soft)}
+.step.done .state{color:var(--teal-dark)}
+.step.off{opacity:.65}
+.log{background:var(--navy);color:#d7e7f3;border-radius:12px;padding:15px 17px;
+  font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.75;
+  white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+.mail{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px;background:var(--card)}
+.mail h3{margin:0 0 8px;font-size:15px}
+.mail p{margin:4px 0;font-size:14px;line-height:1.6}
+.mail .k{color:var(--muted);font-weight:600}
+.mail a{color:var(--teal-dark);font-weight:700}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.status{font-weight:700}.status.complete{color:var(--teal-dark)}.status.pending{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+pre.payload{background:var(--navy);color:#d7e7f3;border-radius:12px;padding:15px 17px;
+  font-size:12.5px;line-height:1.65;overflow:auto;max-height:340px;margin:0}
+.btn-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--chip)}
+.stat .v{font-size:26px;font-weight:800;color:var(--navy)}
+@media (prefers-color-scheme:dark){.stat .v{color:var(--ink)}}
+.stat .l{color:var(--muted);font-size:13px;margin-top:2px}
+.area-row{display:grid;grid-template-columns:150px 1fr 44px;gap:12px;align-items:center;padding:7px 0;font-size:14px}
+.area-row .bar{height:12px}
+.trend{display:flex;align-items:flex-end;gap:22px;min-height:150px;padding:14px 6px 0;border-bottom:2px solid var(--line)}
+.trend .col{flex:1;max-width:130px;text-align:center}
+.trend .colbar{background:var(--teal);border-radius:8px 8px 0 0;margin:0 auto;width:64%;min-height:4px}
+.trend .colbar.empty{background:var(--track)}
+.trend .tv{font-weight:800;font-size:15px;margin-bottom:6px}
+.trend-labels{display:flex;gap:22px;padding:8px 6px 0}
+.trend-labels span{flex:1;max-width:130px;text-align:center;color:var(--muted);font-size:13px}
+.empty{color:var(--muted);font-size:14px;line-height:1.6}
+@media(max-width:860px){
+  .review{grid-template-columns:1fr}
+  .flow-steps{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .emp-list{flex-direction:row;flex-wrap:wrap}
+  .emp-btn{width:auto;flex:1 1 45%}
+  .row{flex-direction:column;align-items:flex-start}
+  .seg button{width:52px}
+  .area-row{grid-template-columns:110px 1fr 40px}
+}
+@media(max-width:640px){
+  .table-wrap{overflow-x:visible}
+  table{min-width:0;font-size:11.5px}
+  th,td{white-space:normal;word-break:break-word;padding:7px 4px}
+  th{font-size:10px}
+}
+@media(max-width:480px){.flow-steps{grid-template-columns:1fr}.emp-btn{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1 class="title">Monthly employee feedback</h1>
+      <p class="subtitle">Azure test, Fazal first. No sign-in, link opens anywhere.</p>
+    </div>
+    <span class="badge">Test run, Fazal only</span>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" class="on" data-tab="review">Review form</button>
+    <button type="button" data-tab="flow">Automated flow</button>
+    <button type="button" data-tab="sync">Data sync</button>
+    <button type="button" data-tab="reports">Reports</button>
+  </div>
+
+  <div class="banner" id="banner" role="status"></div>
+
+  <!-- REVIEW -->
+  <section class="panel on" id="panel-review">
+    <div class="review">
+      <aside class="card side">
+        <h2 id="managerName">Fazal Ali Syed</h2>
+        <div class="auto">
+          Manager<span class="tag">auto</span><br>
+          Review month: <b id="sideMonth">December 2026</b><span class="tag">auto</span><br>
+          Test mail to: <b>sadia.jamal@xpertdigital.co</b>
+        </div>
+        <div class="prog-row"><span>Reviews completed</span><span class="pill" id="progPill">0 of 4</span></div>
+        <div class="bar" aria-hidden="true"><i id="progFill"></i></div>
+        <div class="emp-list" id="empList"></div>
+        <div class="month-row">
+          <label for="monthSel">Review month</label>
+          <select id="monthSel">
+            <option>November 2026</option>
+            <option selected>December 2026</option>
+            <option>January 2027</option>
+          </select>
+        </div>
+      </aside>
+
+      <div class="card main">
+        <div class="main-head">
+          <div class="head-row">
+            <div>
+              <h2 class="emp-name" id="empName">Sadia Khan</h2>
+              <div class="period">Review period: <span id="headMonth">December 2026</span> &middot; Manager: <span id="headManager">Fazal Ali Syed</span></div>
+            </div>
+            <span class="pill" id="empPill">Employee 1 of 4</span>
+          </div>
+          <div class="scale" aria-label="Rating scale">
+            <span><b>1</b>Needs improvement</span>
+            <span><b>2</b>Developing</span>
+            <span><b>3</b>Meets expectations</span>
+            <span><b>4</b>Exceeds expectations</span>
+            <span><b>5</b>Excellent</span>
+          </div>
+        </div>
+        <div class="rows" id="ratingRows"></div>
+        <div class="comment">
+          <label for="comment">Comments (optional)</label>
+          <textarea id="comment" placeholder="Anything to add for this employee..."></textarea>
+        </div>
+        <div class="foot">
+          <button type="button" class="btn" id="prevBtn">Previous</button>
+          <span class="foot-note" id="footNote">All seven ratings are required</span>
+          <button type="button" class="btn primary" id="saveNextBtn">Save and next</button>
+        </div>
+        <div class="foot" style="border-top:none;padding-top:0">
+          <span class="foot-note" id="remainingNote" style="text-align:left">4 employee reviews remaining</span>
+          <button type="button" class="btn navy" id="submitAllBtn" disabled>Submit all reviews</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLOW -->
+  <section class="panel" id="panel-flow">
+    <div class="card section">
+      <h2>Automated flow, one trigger</h2>
+      <p class="sub">Same chain as the Power Automate flows, run in sequence from one trigger: Flow 1 creates the rows, Flow 2 mails the manager the prefilled link, Flow 3 reminders stay off, Flow 4 syncs the report. Press once and watch it run itself.</p>
+      <div class="flow-steps" id="flowSteps"></div>
+      <div class="btn-row" style="margin:0 0 16px">
+        <button type="button" class="btn primary" id="runFlowBtn">Run automated flow</button>
+      </div>
+      <div class="log" id="flowLog">Waiting for trigger. In production this is the Outlook calendar event, Monthly Feedback - Run All Flows.</div>
+      <div class="mail" id="mailPreview" hidden>
+        <h3>Flow 2 mail preview</h3>
+        <p><span class="k">To:</span> sadia.jamal@xpertdigital.co</p>
+        <p><span class="k">Subject:</span> Monthly employee feedback, <span class="mailMonth">December 2026</span>, Fazal Ali Syed</p>
+        <p>Assalamualaikum, please complete the monthly feedback for your 4 employees. Manager and month are already filled in, just open the link and rate.</p>
+        <p><a id="mailLink" href="?manager=Fazal%20Ali%20Syed&amp;month=December%202026">Open the feedback form, prefilled for Fazal</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SYNC -->
+  <section class="panel" id="panel-sync">
+    <div class="card section">
+      <h2>Data sync</h2>
+      <p class="sub">Every save updates the tracker rows below and rebuilds the sync payload, keyed by month, manager and employee so a re-save updates the same row instead of adding a duplicate. Test data stays in this tab until an Azure Function endpoint is added, then Submit posts the payload there and the Function writes the backend.</p>
+      <div class="table-wrap"><table id="syncTable">
+        <thead><tr><th>Review key</th><th>Employee</th><th>Status</th><th>Average</th><th>Submitted at</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="grid2" style="margin-top:18px">
+        <div>
+          <h3 style="margin:0 0 10px;font-size:15px">Sync payload</h3>
+          <pre class="payload" id="payloadPre"></pre>
+          <div class="btn-row">
+            <button type="button" class="btn" id="copyBtn">Copy payload</button>
+            <button type="button" class="btn" id="csvBtn">Download tracker CSV</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 10px;font-size:15px">Azure Function endpoint (optional)</h3>
+          <input type="url" id="endpoint" placeholder="https://your-function.azurewebsites.net/api/feedback" autocomplete="off">
+          <p class="empty" style="margin-top:10px">Leave empty for the in-page test. With an endpoint filled in, Submit all reviews sends the payload there as JSON, no manager sign-in needed.</p>
+          <div class="log" id="syncLog" style="margin-top:12px">No sync sent yet.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section class="panel" id="panel-reports">
+    <div class="card section">
+      <h2>Reports, <span id="reportMonth">December 2026</span></h2>
+      <p class="sub">Built from the submitted ratings, the same shape Flow 4 writes to the Excel report: one row per employee, plus the manager summary.</p>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="grid2">
+        <div>
+          <h3 style="margin:0 0 8px;font-size:15px">Average by rating area</h3>
+          <div id="areaBars"></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:15px">Month to month, team average</h3>
+          <div class="trend" id="trend"></div>
+          <div class="trend-labels" id="trendLabels"></div>
+          <p class="empty" id="trendNote" style="margin-top:12px"></p>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-top:18px"><table id="reportTable">
+        <thead><tr id="reportHead"></tr></thead><tbody></tbody>
+      </table></div>
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="reportCsvBtn">Download report CSV (opens in Excel)</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+var EMPLOYEES = ["Sadia Khan", "Afrah Zareen", "Sobia Qureshi", "Sadia Shafqat Khan"];
+var AREAS = [
+  ["Work Quality", "Accuracy and standard of the work delivered."],
+  ["Productivity", "Volume of work completed against expectations."],
+  ["Communication", "Clarity and responsiveness with the team and stakeholders."],
+  ["Problem-Solving", "Handling issues and finding workable solutions."],
+  ["Teamwork", "Collaboration and support for colleagues."],
+  ["Professionalism", "Conduct, reliability and ownership at work."],
+  ["Planning", "Organising work, priorities and deadlines."]
+];
+var MONTHS = ["November 2026", "December 2026", "January 2027"];
+var params = new URLSearchParams(window.location.search);
+var manager = params.get("manager") || "Fazal Ali Syed";
+var month = MONTHS.indexOf(params.get("month")) >= 0 ? params.get("month") : "December 2026";
+var current = 0;
+var store = {}; /* month -> employee -> {ratings, comment, status, submittedAt} */
+MONTHS.forEach(function(m){
+  store[m] = {};
+  EMPLOYEES.forEach(function(e){
+    store[m][e] = {ratings:[0,0,0,0,0,0,0], comment:"", status:"Pending", submittedAt:""};
+  });
+});
+
+function $(id){ return document.getElementById(id); }
+function rec(){ return store[month][EMPLOYEES[current]]; }
+function avg(r){ var s=r.filter(function(x){return x>0;}); return s.length ? s.reduce(function(a,b){return a+b;},0)/s.length : 0; }
+function fmt(n){ return n ? n.toFixed(2).replace(/0$/,"") : "-"; }
+function completeCount(m){ return EMPLOYEES.filter(function(e){return store[m][e].status==="Complete";}).length; }
+function banner(msg, ok){
+  var b=$("banner"); b.textContent=msg; b.className="banner "+(ok?"ok":"err");
+  if(ok){ setTimeout(function(){ b.className="banner"; }, 6000); }
+}
+
+/* tabs */
+document.querySelectorAll(".tabs button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll(".tabs button").forEach(function(x){x.classList.remove("on");});
+    btn.classList.add("on");
+    document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("on");});
+    $("panel-"+btn.dataset.tab).classList.add("on");
+    renderAll();
+  });
+});
+
+/* rating rows, auto-generated from AREAS */
+var rowsEl = $("ratingRows");
+AREAS.forEach(function(area, i){
+  var row=document.createElement("div"); row.className="row";
+  var left=document.createElement("div");
+  left.innerHTML="<h3></h3><p></p>";
+  left.querySelector("h3").textContent=area[0];
+  left.querySelector("p").textContent=area[1];
+  var seg=document.createElement("div"); seg.className="seg";
+  seg.setAttribute("role","group"); seg.setAttribute("aria-label", area[0]+" rating");
+  for(var v=1; v<=5; v++){
+    (function(val){
+      var b=document.createElement("button"); b.type="button"; b.textContent=val;
+      b.dataset.area=i; b.dataset.val=val;
+      b.setAttribute("aria-label", area[0]+", "+val+" of 5");
+      b.addEventListener("click", function(){
+        rec().ratings[i] = (rec().ratings[i]===val) ? 0 : val;
+        if(rec().status==="Complete" && rec().ratings.some(function(x){return x===0;})){
+          rec().status="Pending"; rec().submittedAt="";
+        }
+        renderAll();
+      });
+      seg.appendChild(b);
+    })(v);
+  }
+  row.appendChild(left); row.appendChild(seg); rowsEl.appendChild(row);
+});
+$("comment").addEventListener("input", function(){ rec().comment=this.value; renderSync(); });
+
+function renderSide(){
+  $("managerName").textContent=manager;
+  $("headManager").textContent=manager;
+  $("sideMonth").textContent=month; $("headMonth").textContent=month;
+  $("monthSel").value=month;
+  var done=completeCount(month);
+  $("progPill").textContent=done+" of "+EMPLOYEES.length;
+  $("progFill").style.width=(done/EMPLOYEES.length*100)+"%";
+  var list=$("empList"); list.innerHTML="";
+  EMPLOYEES.forEach(function(name, i){
+    var r=store[month][name];
+    var b=document.createElement("button"); b.type="button";
+    b.className="emp-btn"+(i===current?" on":"")+(r.status==="Complete"?" done":"");
+    b.innerHTML='<span class="dot">'+(r.status==="Complete"?"&#10003;":"")+'</span><span></span><span class="avg"></span>';
+    b.children[1].textContent=name;
+    b.children[2].textContent=r.status==="Complete" ? fmt(avg(r.ratings)) : "Pending";
+    b.addEventListener("click", function(){ current=i; renderAll(); });
+    list.appendChild(b);
+  });
+  var remaining=EMPLOYEES.length-done;
+  $("remainingNote").textContent = remaining===0 ? "All reviews complete, ready to submit"
+    : remaining+" employee review"+(remaining===1?"":"s")+" remaining";
+  $("submitAllBtn").disabled = remaining!==0;
+}
+function renderMain(){
+  $("empName").textContent=EMPLOYEES[current];
+  $("empPill").textContent="Employee "+(current+1)+" of "+EMPLOYEES.length;
+  var r=rec();
+  document.querySelectorAll(".seg button").forEach(function(b){
+    var on=r.ratings[+b.dataset.area]===+b.dataset.val;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on?"true":"false");
+  });
+  if($("comment").value!==r.comment) $("comment").value=r.comment;
+  var filled=r.ratings.filter(function(x){return x>0;}).length;
+  $("footNote").textContent = filled===7 ? "All seven ratings filled, average "+fmt(avg(r.ratings))
+    : "All seven ratings are required, "+filled+" of 7 filled";
+  $("prevBtn").disabled = current===0;
+  $("saveNextBtn").textContent = current===EMPLOYEES.length-1 ? "Save" : "Save and next";
+}
+$("prevBtn").addEventListener("click", function(){ if(current>0){current--; renderAll();} });
+$("saveNextBtn").addEventListener("click", function(){
+  var r=rec();
+  if(r.ratings.some(function(x){return x===0;})){
+    banner("Please fill all seven ratings for "+EMPLOYEES[current]+" before saving.", false);
+    return;
+  }
+  r.status="Complete";
+  banner("Saved "+EMPLOYEES[current]+", average "+fmt(avg(r.ratings))+". Tracker row updated.", true);
+  if(current<EMPLOYEES.length-1) current++;
+  renderAll();
+});
+$("monthSel").addEventListener("change", function(){ month=this.value; current=0; renderAll(); });
+
+function payload(){
+  return {
+    manager: manager, managerEmail: "sadia.jamal@xpertdigital.co", reviewMonth: month,
+    reviews: EMPLOYEES.map(function(name){
+      var r=store[month][name], o={
+        reviewKey: month+"|"+manager+"|"+name, employee:name,
+        status:r.status, average: r.status==="Complete" ? +avg(r.ratings).toFixed(2) : null,
+        comment:r.comment, submittedAt:r.submittedAt || null
+      };
+      AREAS.forEach(function(a,i){ o[a[0].replace(/[^A-Za-z]/g,"")] = r.ratings[i] || null; });
+      return o;
+    })
+  };
+}
+$("submitAllBtn").addEventListener("click", function(){
+  var now=new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  EMPLOYEES.forEach(function(name){ store[month][name].submittedAt=now; });
+  renderAll();
+  var endpoint=$("endpoint").value.trim();
+  if(!endpoint){
+    $("syncLog").textContent=now+"  Submit received in-page. "+EMPLOYEES.length+" rows Complete for "+month+".\nAdd an Azure Function endpoint to send this payload to the backend.";
+    banner("All 4 reviews submitted for "+month+". Reports and sync are updated.", true);
+    return;
+  }
+  $("syncLog").textContent="Posting payload to Azure Function...";
+  fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())})
+    .then(function(res){
+      $("syncLog").textContent=now+"  Azure Function responded "+res.status+". "+EMPLOYEES.length+" rows sent for "+month+".";
+      banner("Submitted and synced to the Azure endpoint.", true);
+    })
+    .catch(function(err){
+      $("syncLog").textContent="Sync failed: "+err.message+". Payload is still shown on the left, copy it or download the CSV.";
+      banner("Submit saved here, but the Azure sync failed. See Data sync.", false);
+    });
+});
+
+/* sync panel */
+function renderSync(){
+  var tbody=$("syncTable").querySelector("tbody"); tbody.innerHTML="";
+  EMPLOYEES.forEach(function(name){
+    var r=store[month][name], tr=document.createElement("tr");
+    [month+"|"+manager+"|"+name, name, r.status,
+     r.status==="Complete"?fmt(avg(r.ratings)):"-", r.submittedAt||"-"].forEach(function(v,i){
+      var td=document.createElement("td"); td.textContent=v;
+      if(i===2) td.className="status "+(v==="Complete"?"complete":"pending");
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  $("payloadPre").textContent=JSON.stringify(payload(), null, 2);
+}
+function download(name, text){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));
+  a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);}, 2000);
+}
+function csvFor(m){
+  var head=["Review Month","Manager","Employee"].concat(AREAS.map(function(a){return a[0];}))
+    .concat(["Average","Status","Comments","Submitted At"]);
+  var lines=[head.join(",")];
+  EMPLOYEES.forEach(function(name){
+    var r=store[m][name];
+    var cells=[m,manager,name].concat(r.ratings.map(function(x){return x||"";}))
+      .concat([r.status==="Complete"?avg(r.ratings).toFixed(2):"", r.status,
+        '"'+(r.comment||"").replace(/"/g,'""')+'"', r.submittedAt||""]);
+    lines.push(cells.join(","));
+  });
+  return lines.join("\n");
+}
+$("csvBtn").addEventListener("click", function(){ download("feedback-tracker-"+month.replace(" ","-")+".csv", csvFor(month)); });
+$("reportCsvBtn").addEventListener("click", function(){
+  var all=MONTHS.map(csvFor).join("\n");
+  download("feedback-report-all-months.csv", all);
+});
+$("copyBtn").addEventListener("click", function(){
+  var text=JSON.stringify(payload(), null, 2);
+  function done(){ banner("Payload copied.", true); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand("copy"); done();}catch(e){ banner("Copy failed, select the payload text manually.", false); }
+    ta.remove();
+  }
+});
+
+/* automated flow */
+var FLOWS=[
+  ["Flow 1","Create tracker rows","One Pending row per employee for "+month+", keyed so re-runs update, never duplicate.","Waiting"],
+  ["Flow 2","Email managers","One Outlook mail per manager with the prefilled form link. Fazal test mail goes to Sadia only.","Waiting"],
+  ["Flow 3","Reminders","1st, 5th and 10th, pending managers only. Kept off for this test.","Off, skipped"],
+  ["Flow 4","Report sync","Reads submitted ratings and writes the Excel report rows and manager summary.","Waiting"]
+];
+function renderFlows(states){
+  var wrap=$("flowSteps"); wrap.innerHTML="";
+  FLOWS.forEach(function(f,i){
+    var d=document.createElement("div");
+    d.className="step"+(states[i]==="running"?" running":states[i]==="done"?" done":i===2?" off":"");
+    d.innerHTML='<span class="n"></span><h3></h3><p></p><div class="state"></div>';
+    d.querySelector(".n").textContent=f[0];
+    d.querySelector("h3").textContent=f[1];
+    d.querySelector("p").textContent=f[2];
+    d.querySelector(".state").textContent=states[i]==="running"?"Running...":states[i]==="done"?"Done":f[3];
+    wrap.appendChild(d);
+  });
+}
+renderFlows(["","","",""]);
+$("runFlowBtn").addEventListener("click", function(){
+  var btn=this; btn.disabled=true;
+  var log=$("flowLog"); log.textContent="";
+  var states=["","","",""];
+  function stamp(){ return new Date().toLocaleTimeString("en-GB"); }
+  function line(t){ log.textContent+=stamp()+"  "+t+"\n"; }
+  var steps=[
+    function(){ states[0]="running"; renderFlows(states);
+      line("Trigger fired. Flow 1 creating "+EMPLOYEES.length+" tracker rows for "+manager+", "+month+"."); },
+    function(){ states[0]="done"; states[1]="running"; renderFlows(states);
+      line("Flow 1 done, rows Pending. Flow 2 sending mail to sadia.jamal@xpertdigital.co with the prefilled link."); },
+    function(){ states[1]="done"; renderFlows(states);
+      document.querySelectorAll(".mailMonth").forEach(function(el){el.textContent=month;});
+      $("mailLink").href="?manager="+encodeURIComponent(manager)+"&month="+encodeURIComponent(month);
+      $("mailPreview").hidden=false;
+      line("Flow 2 done, 1 mail sent. Flow 3 is off, skipped, no reminders."); },
+    function(){ states[3]="running"; renderFlows(states);
+      line("Flow 4 syncing report rows, "+completeCount(month)+" of "+EMPLOYEES.length+" reviews Complete so far."); },
+    function(){ states[3]="done"; renderFlows(states);
+      line("Flow 4 done. Chain complete, no manual steps in between.");
+      btn.disabled=false; renderAll(); }
+  ];
+  steps.forEach(function(fn,i){ setTimeout(fn, i*1100); });
+});
+
+/* reports */
+function teamAvg(m){
+  var done=EMPLOYEES.filter(function(e){return store[m][e].status==="Complete";});
+  if(!done.length) return 0;
+  return done.reduce(function(s,e){return s+avg(store[m][e].ratings);},0)/done.length;
+}
+function renderReports(){
+  $("reportMonth").textContent=month;
+  var done=completeCount(month);
+  var stats=[
+    [done+" of "+EMPLOYEES.length, "Reviews complete"],
+    [fmt(teamAvg(month)), "Team average, "+month],
+    [manager, "Manager"],
+    [month, "Review month"]
+  ];
+  $("statGrid").innerHTML="";
+  stats.forEach(function(s){
+    var d=document.createElement("div"); d.className="stat";
+    d.innerHTML='<div class="v"></div><div class="l"></div>';
+    d.querySelector(".v").textContent=s[0]; d.querySelector(".l").textContent=s[1];
+    if(s[0].length>12) d.querySelector(".v").style.fontSize="19px";
+    $("statGrid").appendChild(d);
+  });
+  var bars=$("areaBars"); bars.innerHTML="";
+  AREAS.forEach(function(a,i){
+    var vals=EMPLOYEES.filter(function(e){return store[month][e].status==="Complete";})
+      .map(function(e){return store[month][e].ratings[i];});
+    var v=vals.length?vals.reduce(function(x,y){return x+y;},0)/vals.length:0;
+    var row=document.createElement("div"); row.className="area-row";
+    row.innerHTML="<span></span><div class='bar'><i></i></div><b></b>";
+    row.children[0].textContent=a[0];
+    row.querySelector("i").style.width=(v/5*100)+"%";
+    row.querySelector("b").textContent=fmt(v);
+    bars.appendChild(row);
+  });
+  var trend=$("trend"), labels=$("trendLabels");
+  trend.innerHTML=""; labels.innerHTML="";
+  MONTHS.forEach(function(m){
+    var v=teamAvg(m);
+    var col=document.createElement("div"); col.className="col";
+    col.innerHTML='<div class="tv"></div><div class="colbar'+(v?"":" empty")+'"></div>';
+    col.querySelector(".tv").textContent=v?fmt(v):"no data";
+    col.querySelector(".colbar").style.height=(v?v/5*110:6)+"px";
+    trend.appendChild(col);
+    var lab=document.createElement("span"); lab.textContent=m; labels.appendChild(lab);
+  });
+  var withData=MONTHS.filter(function(m){return teamAvg(m)>0;});
+  $("trendNote").textContent = withData.length>=2
+    ? "Comparing "+withData.join(" and ")+". Switch the review month on the form, submit that month, and the trend updates."
+    : "Submit a second month to see the month-to-month comparison here. Switch the review month on the form tab.";
+  var head=$("reportHead"); head.innerHTML="";
+  ["Employee"].concat(AREAS.map(function(a){return a[0];})).concat(["Average","Status"]).forEach(function(h){
+    var th=document.createElement("th"); th.textContent=h; head.appendChild(th);
+  });
+  var tbody=$("reportTable").querySelector("tbody"); tbody.innerHTML="";
+  EMPLOYEES.forEach(function(name){
+    var r=store[month][name], tr=document.createElement("tr");
+    [name].concat(r.ratings.map(function(x){return x||"-";}))
+      .concat([r.status==="Complete"?fmt(avg(r.ratings)):"-", r.status]).forEach(function(v,i,arr){
+        var td=document.createElement("td"); td.textContent=v;
+        if(i===arr.length-1) td.className="status "+(v==="Complete"?"complete":"pending");
+        tr.appendChild(td);
+      });
+    tbody.appendChild(tr);
+  });
+}
+function renderAll(){ renderSide(); renderMain(); renderSync(); renderReports(); }
+renderAll();
+</script>
+</body>
+</html>
